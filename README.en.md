@@ -79,3 +79,8 @@ When using an AI agent with this repository, instruct it to read [`AGENTS.md`](A
 Keep a protected copy of `VERSION`, `RELEASE_STATUS`, all image RepoDigests, `compose/.env`, and the License state volume. Changes to Compose networking, container privileges, license enforcement, or the Flink Docker gateway security policy move the deployment outside this release's standard support boundary.
 
 The deployment materials and product images are governed by the [Coomia Proprietary Software License](LICENSE). Third-party components remain subject to their respective licenses.
+
+
+## Documentation layout (2026-12-01)
+
+Use [the documentation index](docs/README.en.md) for `docs/prd`, `docs/arch`, and `docs/sprints`. Existing guides, release states and approval boundaries remain unchanged.

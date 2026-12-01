@@ -1,5 +1,7 @@
 # Coomia AI Data Platform 私有部署
 
+> 2026-12-01 文档入口：[docs/README.md](docs/README.md)。新需求、架构和Sprint分别归`docs/prd`、`docs/arch`、`docs/sprints`；以下旧MDS进度引用保留为历史，当前新任务以本仓文档索引为准。
+
 [English](README.en.md) | 简体中文
 
 本仓库用于在客户自有 Linux 环境中部署和运维 Coomia AI Data Platform。交付包只包含部署清单、配置模板和运维脚本，不包含应用源码、Dockerfile、镜像构建上下文、License 私钥或客户凭据。
