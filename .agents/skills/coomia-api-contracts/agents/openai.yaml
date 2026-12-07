@@ -1,0 +1,4 @@
+interface:
+  display_name: "Coomia API 契约"
+  short_description: "核对跨 Core、Enterprise、SDK 与前端的接口兼容、权限及错误语义"
+  default_prompt: "使用 $coomia-api-contracts 审查本次接口变更和受影响消费者的契约。"

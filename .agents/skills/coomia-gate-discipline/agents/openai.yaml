@@ -1,0 +1,4 @@
+interface:
+  display_name: "Coomia 门禁纪律"
+  short_description: "核对原完整验收范围、实际执行身份和预算，防止部分结果被报告为通过"
+  default_prompt: "使用 $coomia-gate-discipline 审查当前任务的验收范围、执行证据及剩余门禁。"

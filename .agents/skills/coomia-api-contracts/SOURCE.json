@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "name": "coomia-api-contracts",
+  "adopted_on": "2026-12-07",
+  "installation_scope": "repository-local .agents/skills; also installed in the aggregate workspace; no global installation",
+  "repository": "https://github.com/addyosmani/agent-skills",
+  "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "upstream_path": "skills/api-and-interface-design",
+  "upstream_url": "https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/api-and-interface-design",
+  "license": {
+    "spdx": "MIT",
+    "file": "LICENSE",
+    "git_blob_sha1": "d67778ada6b9cda6227e9130da182c13e73c8b2e",
+    "sha256": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7"
+  },
+  "adaptation": {
+    "entrypoint": "SKILL.md",
+    "original_entrypoint": "UPSTREAM-SKILL.md",
+    "policy": "Coomia entrypoint uses upstream as reference; user and repository instructions remain authoritative",
+    "changes": [
+      "Narrow Coomia-specific name and trigger; default automatic discovery remains enabled",
+      "Project-aware source, evidence, ownership and execution boundaries in SKILL.md",
+      "Original upstream entrypoint and all supplied supporting files preserved byte-for-byte",
+      "No product gate, policy, source, SDK or original document body modified",
+      "Standalone checkout uses its own Git root, AGENTS.md and documentation; aggregate workspace markers are optional"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "2290bea261e4fc79f584f968587c9d05892a9cb63352e13ec7303ab90b9c56d0"
+      },
+      {
+        "path": "agents/openai.yaml",
+        "sha256": "a7552ee63214ddc416e619143cf6a1feb92a5b8792aea5c6a5541e8e5bbc9859"
+      }
+    ],
+    "revision": "2026-12-07.3-lf-metadata"
+  },
+  "upstream_files": [
+    {
+      "path": "SKILL.md",
+      "git_blob_sha1": "ce58d72ed0ee6568400f36564c94becfaeede717",
+      "bytes": 14938,
+      "mode": "100644",
+      "installed_path": "UPSTREAM-SKILL.md",
+      "sha256": "cc5e2166c484b2c297e8253f56e7525e5031f81d66101ca4e760ef378ea6bad0"
+    }
+  ],
+  "update_policy": "Manual reviewed update to an explicit commit; no startup update or whole-pack install"
+}

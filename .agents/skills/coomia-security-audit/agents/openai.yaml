@@ -1,0 +1,4 @@
+interface:
+  display_name: "Coomia 专项安全审计"
+  short_description: "沿真实信任边界追踪租户隔离与工具授权，记录结构化发现及覆盖缺口"
+  default_prompt: "使用 $coomia-security-audit 分析指定链路的信任边界、证据和待验证项。"
