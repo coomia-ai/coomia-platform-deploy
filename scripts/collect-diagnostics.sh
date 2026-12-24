@@ -93,7 +93,16 @@ ui_port="$(env_value PLATFORM_UI_PORT 3000)"
   if [[ -f "$ENV_FILE" ]]; then
     printf 'compose_env: present\n'
     printf 'compose_env_mode: %s\n' "$(stat -c '%a' "$ENV_FILE" 2>/dev/null || echo unavailable)"
-    printf 'license_mode: %s\n' "$(env_value LICENSE_MODE unspecified)"
+    license_mode="$(LC_ALL=C awk '
+      /^LICENSE_MODE=/ { value = substr($0, length("LICENSE_MODE=") + 1) }
+      END {
+        if (value == "online") print "online"
+        else if (value == "offline") print "offline"
+        else if (value == "") print "unspecified"
+        else print "invalid/redacted"
+      }
+    ' < "$ENV_FILE")" || license_mode=unavailable
+    printf 'license_mode: %s\n' "$license_mode"
   else
     printf 'compose_env: missing\n'
     printf 'license_mode: unavailable\n'
