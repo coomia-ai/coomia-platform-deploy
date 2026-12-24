@@ -17,22 +17,50 @@ INFRASTRUCTURE_IMAGES_FILE="$ROOT/releases/$CURRENT_RELEASE/infrastructure-image
   exit 1
 }
 
-catalog_value() {
-  local name="$1" file="$2"
-  sed -n "s/^${name}=//p" "$file"
+# Validate the selected default before shell substitution strips blank duplicates.
+# Use the same literal path identity and exact owner rule as verify-package.sh.
+selected_image() {
+  local name="$1" owner="$2" foreign="$3" value="${!1:-}"
+  if [[ -z "$value" ]]; then
+    if ! value="$(awk -v prefix="$name=" '
+      index($0, prefix) == 1 {
+        if (FILENAME == ARGV[1]) {
+          count++
+          selected = substr($0, length(prefix) + 1)
+        } else {
+          foreign++
+        }
+      }
+      END {
+        if (count != 1 || foreign != 0 || selected == "") exit 1
+        print selected
+      }
+    ' "$owner" "$foreign" 2>/dev/null)"; then
+      echo "error: $name must have one nonempty declaration in its shared image catalog" >&2
+      return 1
+    fi
+  fi
+  # Preserve explicit publisher-supplied overrides, but check the effective
+  # value against the existing Compose installer's immutable digest syntax.
+  if [[ ! "$value" =~ ^[^[:space:]]+@sha256:[0-9a-f]{64}$ ]] \
+    || [[ "$value" == *@sha256:0000000000000000000000000000000000000000000000000000000000000000 ]]; then
+    echo "error: $name must be an immutable image RepoDigest" >&2
+    return 1
+  fi
+  printf '%s' "$value"
 }
 
-PLATFORM_API_IMAGE="${PLATFORM_API_IMAGE:-$(catalog_value PLATFORM_API_IMAGE "$APPLICATION_IMAGES_FILE")}"
-PLATFORM_UI_IMAGE="${PLATFORM_UI_IMAGE:-$(catalog_value PLATFORM_UI_IMAGE "$APPLICATION_IMAGES_FILE")}"
-FLINK_LOCAL_IMAGE="${FLINK_LOCAL_IMAGE:-$(catalog_value FLINK_LOCAL_IMAGE "$APPLICATION_IMAGES_FILE")}"
-POSTGRES_IMAGE="${POSTGRES_IMAGE:-$(catalog_value POSTGRES_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
-OBJECT_STORAGE_IMAGE="${OBJECT_STORAGE_IMAGE:-$(catalog_value OBJECT_STORAGE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
-NESSIE_IMAGE="${NESSIE_IMAGE:-$(catalog_value NESSIE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
-TUGRAPH_IMAGE="${TUGRAPH_IMAGE:-$(catalog_value TUGRAPH_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
-DORIS_FE_IMAGE="${DORIS_FE_IMAGE:-$(catalog_value DORIS_FE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
-DORIS_BE_IMAGE="${DORIS_BE_IMAGE:-$(catalog_value DORIS_BE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
-KAFKA_IMAGE="${KAFKA_IMAGE:-$(catalog_value KAFKA_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
-REDIS_IMAGE="${REDIS_IMAGE:-$(catalog_value REDIS_IMAGE "$INFRASTRUCTURE_IMAGES_FILE")}"
+PLATFORM_API_IMAGE="$(selected_image PLATFORM_API_IMAGE "$APPLICATION_IMAGES_FILE" "$INFRASTRUCTURE_IMAGES_FILE")"
+PLATFORM_UI_IMAGE="$(selected_image PLATFORM_UI_IMAGE "$APPLICATION_IMAGES_FILE" "$INFRASTRUCTURE_IMAGES_FILE")"
+FLINK_LOCAL_IMAGE="$(selected_image FLINK_LOCAL_IMAGE "$APPLICATION_IMAGES_FILE" "$INFRASTRUCTURE_IMAGES_FILE")"
+POSTGRES_IMAGE="$(selected_image POSTGRES_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
+OBJECT_STORAGE_IMAGE="$(selected_image OBJECT_STORAGE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
+NESSIE_IMAGE="$(selected_image NESSIE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
+TUGRAPH_IMAGE="$(selected_image TUGRAPH_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
+DORIS_FE_IMAGE="$(selected_image DORIS_FE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
+DORIS_BE_IMAGE="$(selected_image DORIS_BE_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
+KAFKA_IMAGE="$(selected_image KAFKA_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
+REDIS_IMAGE="$(selected_image REDIS_IMAGE "$INFRASTRUCTURE_IMAGES_FILE" "$APPLICATION_IMAGES_FILE")"
 
 if [[ -L "$ENV_FILE" || ( -e "$ENV_FILE" && ! -f "$ENV_FILE" ) ]]; then
   echo "error: $ENV_FILE must be a regular file, not a symbolic link" >&2
