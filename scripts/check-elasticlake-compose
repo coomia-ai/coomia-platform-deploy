@@ -11,7 +11,7 @@ TOPOLOGY = {
     "network_mode", "volumes_from", "environment", "networks", "profiles",
     "entrypoint", "command", "volumes", "configs", "secrets", "healthcheck", "extra_hosts",
 }
-UNINSPECTABLE = {"build", "env_file", "label_file", "extends", "include"}
+UNINSPECTABLE = {"build", "env_file", "label_file", "extends", "include", "provider"}
 
 
 def unique_object(pairs):

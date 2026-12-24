@@ -11,7 +11,9 @@ names, image references, dependency edges, and environment key names intact; do 
 customer secrets. This check rejects Doris, TuGraph, Nessie and Iceberg markers in
 inspected topology fields (including health checks and host aliases). It does not render Compose, verify opaque file contents,
 choose a provider, attest images, authorize a License, or prove that the app
-reads and writes via ElasticLake. Passing cannot make a package installable.
+reads and writes via ElasticLake. A Compose service `provider` declaration is
+rejected as uninspectable: its external lifecycle component and options are
+not resolved by this file-only check. Passing cannot make a package installable.
 
 `bash install.sh compose-elasticlake` currently refuses before host preflight or Docker.
 An installable profile still needs a provider mode, publisher-approved artifacts,

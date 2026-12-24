@@ -51,6 +51,11 @@ for invalid in \
   '{"services":{}}' \
   '{"services":{"api":{"env_file":"./private.env"}}}' \
   '{"services":{"api":{"extends":{"file":"./legacy.yaml"}}}}' \
+  '{"services":{"external":{"provider":{"type":"synthetic-provider","options":{"engine":"doris"}}}}}' \
+  '{"services":{"external":{"provider":{"type":"synthetic-provider","options":{}}}}}' \
+  '{"services":{"api":{"provider":null}}}' \
+  '{"services":{"api":{"provider":{}}}}' \
+  '{"services":{"api":{},"external":{"provider":{"type":"synthetic-provider"}}}}' \
   '{"services":{"api":{}},"services":{"doris-fe":{}}}' \
   '{"services":{"api":{"invalid":NaN}}}' \
   'invalid json'; do
