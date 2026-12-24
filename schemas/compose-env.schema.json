@@ -75,7 +75,7 @@
     "CORS_ORIGINS": {
       "type": "string",
       "minLength": 1,
-      "not": { "const": "*" },
+      "not": { "pattern": "(^|,)[\\u0009-\\u000D\\u001C-\\u001F\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]*\\*[\\u0009-\\u000D\\u001C-\\u001F\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]*(,|$)" },
       "description": "Comma-separated trusted UI origins. Wildcard is not permitted for production."
     },
     "INSTALL_WAIT_TIMEOUT_SECONDS": {
