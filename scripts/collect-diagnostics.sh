@@ -34,9 +34,29 @@ if [[ "$output_file" != /* ]]; then
 fi
 output_dir="$(dirname -- "$output_file")"
 umask 077
-mkdir -p "$output_dir"
-: > "$output_file"
-chmod 600 "$output_file"
+if ! mkdir -p "$output_dir"; then
+  echo "error: unable to create diagnostic output directory" >&2
+  exit 1
+fi
+reject_nonregular_output() {
+  if [[ -L "$output_file" || ( -e "$output_file" && ! -f "$output_file" ) ]]; then
+    echo "error: diagnostic output must be a regular file" >&2
+    return 1
+  fi
+}
+reject_nonregular_output || exit 1
+if ! report_tmp="$(mktemp -- "$output_dir/.coomia-diagnostics.XXXXXX")"; then
+  echo "error: unable to create temporary diagnostic report" >&2
+  exit 1
+fi
+trap '[[ -z "$report_tmp" ]] || rm -f -- "$report_tmp"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+if ! chmod 600 "$report_tmp"; then
+  echo "error: unable to protect temporary diagnostic report" >&2
+  exit 1
+fi
 
 section() {
   printf '\n## %s\n' "$1"
@@ -77,7 +97,7 @@ ui_port="$(env_value PLATFORM_UI_PORT 3000)"
 [[ "$api_port" =~ ^[0-9]{1,5}$ ]] || api_port=8050
 [[ "$ui_port" =~ ^[0-9]{1,5}$ ]] || ui_port=3000
 
-{
+if ! {
   printf '# Coomia AI Data Platform Diagnostic Report\n'
   printf 'generated_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   printf 'classification: customer-confidential\n'
@@ -159,6 +179,15 @@ ui_port="$(env_value PLATFORM_UI_PORT 3000)"
   section "Sharing Notice"
   echo 'Review this report before external transfer. It may contain hostnames, ports, paths, container identifiers, and infrastructure metadata.'
   echo 'Application logs and secret values were intentionally excluded.'
-} > "$output_file"
+} | cat > "$report_tmp"; then
+  echo "error: unable to write diagnostic report" >&2
+  exit 1
+fi
+reject_nonregular_output || exit 1
+if ! mv -fT -- "$report_tmp" "$output_file"; then
+  echo "error: unable to publish diagnostic report" >&2
+  exit 1
+fi
+report_tmp=""
 
 printf 'diagnostic report created: %s\n' "$output_file"
