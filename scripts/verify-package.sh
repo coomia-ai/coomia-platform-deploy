@@ -161,10 +161,41 @@ catalog_value() {
   printf '%s' "$value"
 }
 
+# Shared defaults have fixed catalog owners, matching scripts/init-config.sh.
+# Count assignments before shell substitution can discard trailing blank values.
+unique_shared_value() {
+  local name="$1" owner="$2"
+  shift 2
+  awk -v prefix="$name=" '
+    index($0, prefix) == 1 {
+      if (FILENAME == ARGV[1]) {
+        count++
+        value = substr($0, length(prefix) + 1)
+      } else {
+        foreign++
+      }
+    }
+    END {
+      if (count != 1 || foreign != 0 || value == "") exit 1
+      print value
+    }
+  ' "$owner" "$@" 2>/dev/null
+}
+
+shared_catalog_value() {
+  case "$1" in
+    PLATFORM_API_IMAGE|PLATFORM_UI_IMAGE|FLINK_LOCAL_IMAGE)
+      unique_shared_value "$1" "$application_catalog" "$infrastructure_catalog" ;;
+    POSTGRES_IMAGE|OBJECT_STORAGE_IMAGE|NESSIE_IMAGE|TUGRAPH_IMAGE|DORIS_FE_IMAGE|DORIS_BE_IMAGE|KAFKA_IMAGE|REDIS_IMAGE)
+      unique_shared_value "$1" "$infrastructure_catalog" "$application_catalog" ;;
+    *) return 1 ;;
+  esac
+}
+
 for name in "${image_variables[@]}"; do
-  value="$(sed -n "s/^${name}=//p" "$ROOT/compose/.env.example")"
-  expected="$(catalog_value "$name")"
-  if [[ "$value" =~ ^[^[:space:]]+@sha256:[0-9a-f]{64}$ && "$value" == "$expected" ]]; then
+  if value="$(unique_shared_value "$name" "$ROOT/compose/.env.example")" \
+    && expected="$(shared_catalog_value "$name")" \
+    && [[ "$value" =~ ^[^[:space:]]+@sha256:[0-9a-f]{64}$ && "$value" == "$expected" ]]; then
     pass "shared image default matches CURRENT_RELEASE: $name"
   else
     fail "shared image default does not match CURRENT_RELEASE: $name"
